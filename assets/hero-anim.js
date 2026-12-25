@@ -1,10 +1,10 @@
 /* Koot hero animation: one continuous film drawn on a canvas. A scene per category, then a carousel of
    category cards that glides past and stops on the final frame.
    Everything is a function of time (render(t)), so it can be paused, replayed or jumped to any moment.
-   Markup: <canvas class="hv-canvas"> inside .film, plus an optional <button class="hv-btn">. */
+   Markup: <canvas class="hv-canvas"> inside .film. */
 (function () {
   var cv = document.querySelector('.hv-canvas'); if (!cv) return;
-  var c = cv.getContext('2d'), btn = document.querySelector('.hv-btn');
+  var c = cv.getContext('2d');
   var CATS = ['fries', 'vegetables', 'fruits', 'seafood', 'sauces', 'pickles'];
   var D = 2.1, FILM = CATS.length * D;                    /* seconds per category, length of the scenes */
   var ZOOM = .8, STEP = .76, TURNS = 7, END = FILM + ZOOM + .1 + TURNS * STEP + .9;   /* carousel: zoom out, time per card, cards passed */
@@ -371,19 +371,14 @@
 
   /* ---------- playback ---------- */
   var T = 0, last = 0, raf = 0, wanted = false, seen = true;
-  var ICON = { pause: '<path d="M8 5v14M16 5v14"/>', play: '<path d="M7 5l12 7-12 7z"/>', replay: '<path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/>' };
-  function label() {
-    if (!btn) return; var s = wanted ? 'pause' : T >= END ? 'replay' : 'play';
-    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[s] + '</svg>'; btn.setAttribute('aria-label', { pause: 'Pause animation', play: 'Play animation', replay: 'Replay animation' }[s]);
-  }
   function tick(now) {
     raf = 0; var next = min(END, T + min(.05, (now - last) / 1000)); last = now; if (ready(next)) T = next;   /* wait for packs still loading */
     render(T);
-    if (T >= END) { wanted = false; label(); } else run();
+    if (T >= END) { wanted = false; } else run();
   }
   function run() { if (wanted && seen && !raf) { raf = requestAnimationFrame(tick); } }
-  function play() { if (T >= END) T = 0; wanted = true; last = performance.now(); label(); run(); }
-  function pause() { wanted = false; cancelAnimationFrame(raf); raf = 0; label(); }
+  function play() { if (T >= END) T = 0; wanted = true; last = performance.now(); run(); }
+  function pause() { wanted = false; cancelAnimationFrame(raf); raf = 0; }
 
   function load(id) { return new Promise(function (ok) { var m = new Image(); m.onload = function () { m.decode().catch(function () {}).then(function () { img[id] = m; if (L.U) mini(id); ok(); }); };   /* decode and scale early, so no scene stutters on first draw */
     m.onerror = function () { console.error('Hero pack image missing: ' + id); img[id] = {}; ok(); }; m.src = 'assets/img/hero/' + id + '.webp'; }); }
@@ -395,8 +390,7 @@
     layout(); Object.keys(img).forEach(function (id) { if (img[id].width) mini(id); });
     new ResizeObserver(function () { layout(); render(T); }).observe(cv);
     new IntersectionObserver(function (e) { seen = e[0].isIntersecting; last = performance.now(); run(); }).observe(cv);
-    if (btn) { btn.hidden = false; btn.addEventListener('click', function () { wanted ? pause() : play(); }); }
-    KOOT.heroAnim = { play: play, pause: pause, length: END, seek: function (t) { pause(); T = max(0, min(END, t)); render(T); label(); } };
+    KOOT.heroAnim = { play: play, pause: pause, length: END, seek: function (t) { pause(); T = max(0, min(END, t)); render(T); } };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) Promise.all(packs).then(function () { KOOT.heroAnim.seek(END); }); else play();
   });
 })();
