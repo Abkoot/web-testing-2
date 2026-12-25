@@ -304,7 +304,6 @@ function showProduct(p,sku){
   const valid=n=>Number.isSafeInteger(n)&&n>0;
   let loads=Number($('[name=loads]').value);
   if(!valid(loads))loads=1;
-  const carryLoads=()=>{$('[name=container]').value=selected;$('[name=loads]').value=String(loads)};
   const packLabel=v=>v.label?v.label.split(' · ')[0]:v.pack;
   $('#item').innerHTML='<div class="visual"><div class="picture"><img alt="'+p.en+'"></div><a class="photo-link" id="packphoto" target="_blank" rel="noopener">View pack photo '+icon('out')+'</a></div>'+
     '<div class="facts"><p class="eyeline">'+K.cat(p.cat).en+'</p><h2 id="detailName">'+p.en+'</h2>'+
@@ -322,7 +321,7 @@ function showProduct(p,sku){
     $('.facts dl').innerHTML=rows.filter(r=>r[1]).map(([k,val])=>'<div><dt>'+k+'</dt><dd>'+val+'</dd></div>').join('');
     const l=$('#specfile');
     if(file){l.href=asset(file);l.target='_blank';l.rel='noopener'}
-    else{l.href='#contact';l.textContent='Request specification';l.onclick=e=>{e.preventDefault();carryLoads();request(p,v,true)}}
+    else{l.href='#contact';l.textContent='Request specification';l.onclick=e=>{e.preventDefault();request(p,v,true)}}
     const shipping=$('#shipping');
     shipping.innerHTML='<div class="sizes-row" role="group" aria-label="Container size"><button type="button" data-ft="20">20 ft container</button><button type="button" data-ft="40">40 ft container</button></div>'+
       '<div class="load-count"><label for="packLoads">Number of loads</label><div class="counter"><button type="button" id="less" aria-label="Remove one load">−</button><input id="packLoads" type="number" min="1" step="1" inputmode="numeric" required><button type="button" id="plusLoad" aria-label="Add one load">+</button></div></div><p id="load" aria-live="polite"></p>';
@@ -351,7 +350,8 @@ function showProduct(p,sku){
     $('#ask').onclick=()=>{
       update();
       if(!valid(Number(input.value))){input.focus();return}
-      carryLoads();
+      $('[name=container]').value=selected;
+      $('[name=loads]').value=String(loads);
       request(p,v);
     };
   };
@@ -376,8 +376,13 @@ function writeSpecNote(){
   else if(next.length>specNote.length)box.value=(next+'\n\n'+box.value).trim();
   specNote=next;
 }
+// Container size and loads only matter once a pack is being enquired about.
+const onlySpecs=()=>messages.size>0&&[...messages.values()].every(m=>m.spec&&!m.enquiry);
 function updateItems(){
   writeSpecNote();
+  const optional=onlySpecs();
+  for(const name of ['container','loads'])form.elements[name].required=!optional;
+  $$('#enquiry .opt').forEach(o=>o.hidden=!optional);
   $$('#lines button').forEach(b=>{
     const n=selection(b.dataset.pick).length;
     b.classList.toggle('picked',!!n);
@@ -449,7 +454,7 @@ softDialog(picker);
 $('#skuApply').onclick=()=>{
   for(const [key,m] of messages)if(m.cat===category&&m.sku&&!draft.has(m.sku))messages.delete(key);
   for(const {p,v} of packs)if(p.cat===category&&draft.has(v.sku)&&!messages.has(v.sku)){
-    messages.set(v.sku,{line:describe(p,v),sku:v.sku,cat:p.cat});
+    messages.set(v.sku,{line:describe(p,v),sku:v.sku,cat:p.cat,enquiry:true});
   }
   $('#line-error').textContent='';$('#feedback').textContent='';
   updateItems();softClose(picker);
@@ -458,10 +463,10 @@ function request(p,v,specOnly=false){
   if(dlg.open)dlg.close();
   if(inventory.open)overview();
   const key=v?.sku||p.id+'-spec';
-  const spec=specOnly||messages.get(key)?.spec;
-  const line=(spec?'Specification for ':'')+describe(p,v);
+  const before=messages.get(key), spec=specOnly||before?.spec, enquiry=!specOnly||before?.enquiry;
+  const line=(spec&&!enquiry?'Specification for ':'')+describe(p,v);
   $('#feedback').textContent='';$('#line-error').textContent='';
-  messages.set(key,{line,name:describe(p,v),sku:v?.sku,cat:p.cat,spec});
+  messages.set(key,{line,name:describe(p,v),sku:v?.sku,cat:p.cat,spec,enquiry});
   updateItems();$('#contact').scrollIntoView();
 }
 form.addEventListener('input',()=>{if($('#feedback').dataset.state==='sent')$('#feedback').textContent=''});
@@ -477,10 +482,11 @@ form.onsubmit=async e=>{
   }
   $('#line-error').textContent='';
   const n=Number(data.loads);
-  if(!['20','40'].includes(data.container)||!Number.isSafeInteger(n)||n<1){
+  const skipLoads=onlySpecs()&&!data.container;
+  if(!skipLoads&&(!['20','40'].includes(data.container)||!Number.isSafeInteger(n)||n<1)){
     feedback.textContent='Select 20 ft or 40 ft and enter a whole number of containers.';return;
   }
-  data.volume=n+' × '+data.container+' ft full container'+(n===1?'':'s');
+  data.volume=skipLoads?'':n+' × '+data.container+' ft full container'+(n===1?'':'s');
   const ref='ENQ-'+Date.now().toString(36).toUpperCase();
   btn.disabled=true;feedback.dataset.state='sending';feedback.innerHTML='Sending your enquiry…<i class="sendbar" aria-hidden="true"></i>';
   try{
