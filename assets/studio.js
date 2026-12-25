@@ -155,6 +155,21 @@ gallery.onclick=e=>{
   const b=e.target.closest('[data-cat]');
   if(b)selectCategory(b,b.dataset.cat);
 };
+// Intro cards: scroll to the matching category card, then open it from there.
+$('.film').onclick=e=>{
+  const hit=e.target.closest('[data-cat]');
+  if(!hit)return;
+  const b=gallery.querySelector('[data-cat="'+hit.dataset.cat+'"]'),start=performance.now();
+  warm(hit.dataset.cat);
+  b.scrollIntoView({block:'center',behavior:calm.matches?'instant':'smooth'});
+  let y=NaN,still=0;
+  (function settle(now){
+    const top=b.getBoundingClientRect().top;
+    still=Math.abs(top-y)<.5?still+1:0;y=top;
+    if((still>5&&now-start>250)||now-start>1800)b.click();
+    else requestAnimationFrame(settle);
+  })(start);
+};
 $('#all').onclick=e=>selectCategory($('#all'),'all');
 let current='fries', limit=8, comparing=false;
 $('#cards').onclick=()=>{comparing=false;render()};

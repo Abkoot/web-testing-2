@@ -847,3 +847,6 @@ dialog.closing::backdrop{opacity:0;transition:opacity .19s}
 @media(min-width:1500px){.hero p{width:min(28.5vw,560px)}}
 /* Animated intro (hero-anim.js) */
 .hv-canvas{position:absolute;inset:0;width:100%;height:100%}
+.hv-hits{position:absolute;inset:0}
+.hv-hits button{position:absolute;transition:background .2s}
+.hv-hits button:is(:hover,:focus-visible){background:rgba(255,255,255,.2)}

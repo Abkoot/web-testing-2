@@ -357,6 +357,7 @@
       if (near > .15) piece(FOODS[i][n], x + side * U * (.2 + .2 * p), base - h * [.8, .62, .2, .1][n] - sin(p * PI) * U * .05, side * (.5 + n * .35) + (1 - p) * 2 * side, p * (i === 4 ? 1.1 : .78));
     }
     c.restore();
+    return { i: i, x: x0, y: y0, w: w0, h: h0, r: rad };
   }
   function finale(u) {
     var q = c.createRadialGradient(L.X, L.floor - L.U * .55, 0, L.X, L.floor - L.U * .55, L.U * 1.2);
@@ -366,14 +367,26 @@
     var pos = 5 + n + inOut(g), since = u - ZOOM - .1 - (n + .66) * STEP, list = [], j;
     for (j = Math.floor(pos) - 2; j <= Math.floor(pos) + 3; j++) if (Math.abs(j - pos) < 2.6) list.push(j);
     list.sort(function (a, b) { return Math.abs(b - pos) - Math.abs(a - pos); });
-    list.forEach(function (j) { var off = j - pos; card(j % 6, off * (1 + (1 - z) * .9), j === 5 && z < 1 ? 1 - z : 0, Math.abs(off) < .01 ? since : -1); });
+    L.cards = list.map(function (j) { var off = j - pos; return card(j % 6, off * (1 + (1 - z) * .9), j === 5 && z < 1 ? 1 - z : 0, Math.abs(off) < .01 ? since : -1); });
+  }
+
+  /* the final cards are clickable: an invisible button sits over each one, and studio.js opens its category */
+  var hits = document.createElement('div'); hits.className = 'hv-hits'; hits.hidden = true; hits.setAttribute('role', 'group'); hits.setAttribute('aria-label', 'Open a product category');
+  cv.after(hits);
+  function draw() {
+    render(T); hits.hidden = T < END; if (T < END) return;
+    hits.style.clipPath = 'circle(' + L.fr + 'px at ' + L.fx + 'px ' + L.fy + 'px)';
+    hits.innerHTML = L.cards.map(function (k, z) {          /* back to front, so z keeps the overlaps right */
+      if (min(W, k.x + k.w) - max(0, k.x) < 24) return '';
+      return '<button type="button" data-cat="' + CATS[k.i] + '" aria-label="' + KOOT.cat(CATS[k.i]).en.replace('&', '&amp;') + '" style="z-index:' + z + ';left:' + k.x + 'px;top:' + k.y + 'px;width:' + k.w + 'px;height:' + k.h + 'px;border-radius:' + k.r + 'px"></button>';
+    }).join('');
   }
 
   /* ---------- playback ---------- */
   var T = 0, last = 0, raf = 0, wanted = false, seen = true;
   function tick(now) {
     raf = 0; var next = min(END, T + min(.05, (now - last) / 1000)); last = now; if (ready(next)) T = next;   /* wait for packs still loading */
-    render(T);
+    draw();
     if (T >= END) { wanted = false; } else run();
   }
   function run() { if (wanted && seen && !raf) { raf = requestAnimationFrame(tick); } }
@@ -388,9 +401,9 @@
   var packs = TEAM.map(function (t, n) { return Promise.all(ids(n).map(load)); });
   Promise.all([packs[0], font]).then(function () {
     layout(); Object.keys(img).forEach(function (id) { if (img[id].width) mini(id); });
-    new ResizeObserver(function () { layout(); render(T); }).observe(cv);
+    new ResizeObserver(function () { layout(); draw(); }).observe(cv);
     new IntersectionObserver(function (e) { seen = e[0].isIntersecting; last = performance.now(); run(); }).observe(cv);
-    KOOT.heroAnim = { play: play, pause: pause, length: END, seek: function (t) { pause(); T = max(0, min(END, t)); render(T); } };
+    KOOT.heroAnim = { play: play, pause: pause, length: END, seek: function (t) { pause(); T = max(0, min(END, t)); draw(); } };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) Promise.all(packs).then(function () { KOOT.heroAnim.seek(END); }); else play();
   });
 })();
