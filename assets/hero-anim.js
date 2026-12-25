@@ -22,6 +22,7 @@
   var FLOOR = ['#E3962A', '#6DB04A', '#D94A5E', '#AEE0E6', '#F5BF83', '#C6D170'];
   var INK = ['#1F3F2E', '#1F3F2E', '#FFF4E2', '#12505F', '#B0151B', '#3F5A14'];
   var WATER = '#2E92AB', KETCHUP = '#C5171E';
+  var hot = -1, lift = [0, 0, 0, 0, 0, 0], easing = 0;    /* hovered category, and how far each card is lifted (0 to 1) */
   var small = {}, img = {}, W = 0, H = 0, dpr = 1, L = {}, sprites = {};
   var PI = Math.PI, sin = Math.sin, cos = Math.cos, exp = Math.exp, max = Math.max, min = Math.min;
 
@@ -336,11 +337,11 @@
   var FOODS = [['fry', 'fry', 'fry', 'fry'], ['carrot', 'pea', 'bean', 'corn'], ['berry', 'berry', 'berry', 'berry'], ['shrimp', 'shrimp', 'shrimp', 'shrimp'], ['drop', 'drop', 'drop', 'drop'], ['pickle', 'dill', 'pickle', 'pickle']];
   /* off = distance from the centre in cards; full = 1 fills the stage (the pickles scene), 0 is a card; t = time since it reached the centre */
   function card(i, off, full, t) {
-    var U = L.U, a = Math.abs(off), k = a < 1 ? 1 - .22 * a : .78 - .14 * (a - 1), near = clamp(1 - a * 1.7), n;
-    var x = L.X + (off < 0 ? -1 : 1) * U * (a < 1 ? .61 * a : .61 + .5 * (a - 1)), h = 1.2 * U * k, w = .755 * U * k, base = L.floor + U * (.06 - .13 * min(a, 2));     /* side cards stay level with the middle of the centre one */
+    var U = L.U, a = Math.abs(off), up = lift[i], k = (a < 1 ? 1 - .22 * a : .78 - .14 * (a - 1)) * (1 + .035 * up), near = max(clamp(1 - a * 1.7), up * .9), n;
+    var x = L.X + (off < 0 ? -1 : 1) * U * (a < 1 ? .61 * a : .61 + .5 * (a - 1)), h = 1.2 * U * k, w = .755 * U * k, base = L.floor + U * (.06 - .13 * min(a, 2) - .012 * up);     /* side cards stay level with the middle of the centre one */
     var f = function (v, whole) { return lerp(v, whole, full); }, x0 = f(x - w / 2, -9), y0 = f(base - h, -9), w0 = f(w, W + 18), h0 = f(h, H + 18), rad = f(U * .06 * k, 0);
     c.save();
-    c.fillStyle = 'rgba(8,30,18,.2)'; c.beginPath(); c.roundRect(x0 + U * .012, y0 + U * .03, w0, h0, rad); c.fill();
+    c.fillStyle = 'rgba(8,30,18,.2)'; c.beginPath(); c.roundRect(x0 + U * .012, y0 + U * (.03 + .025 * up), w0, h0, rad); c.fill();
     c.save(); c.beginPath(); c.roundRect(x0, y0, w0, h0, rad); c.clip();
     c.fillStyle = SKY[i]; c.fillRect(x0, y0, w0, h0);
     c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.arc(f(x, L.cx), f(base - h * .42, L.floor - U * .5), f(U * .32 * k, U * .72), 0, 7); c.fill();
@@ -348,13 +349,13 @@
     var s = KOOT.cat(CATS[i]).en; c.font = '600 100px Fraunces, Georgia, serif';
     var tw = c.measureText(s).width, fs = f(min(.15 * U * k, 78 * w / tw), min(U * .29, 100 * W * (L.small ? .8 : .66) / tw));
     c.font = '600 ' + fs + 'px Fraunces, Georgia, serif'; c.fillStyle = INK[i]; c.textAlign = 'center'; c.fillText(s, f(x, L.cx), f(base - h * .845, L.floor - U * 1.07)); c.textAlign = 'start';
-    var from = slots(TEAM[5]), ph = h * (.655 + .035 * near);
+    var from = slots(TEAM[5]), ph = h * (.655 + .035 * near + .03 * up);
     if (full) pack(from[1].id, from[1].x, from[1].y, from[1].h * clamp((full - .3) / .7), {});
-    pack(TEAM[i].hero, f(x, from[0].x), f(base - h * .065, from[0].y), f(ph, from[0].h), { sy: full ? 1 : squash(t, .09), rot: full ? 0 : off * .05 + (t > 0 ? .035 * sin(t * 9) * exp(-t * 3.5) : 0) });
-    if (a > .02) { c.fillStyle = 'rgba(12,42,26,' + (.14 * min(1, a)).toFixed(3) + ')'; c.beginPath(); c.roundRect(x0, y0, w0, h0, rad); c.fill(); }
+    pack(TEAM[i].hero, f(x, from[0].x), f(base - h * .065, from[0].y), f(ph, from[0].h), { sy: full ? 1 : squash(t, .09), rot: full ? 0 : off * .05 * (1 - up) - .03 * up + (t > 0 ? .035 * sin(t * 9) * exp(-t * 3.5) : 0) });
+    if (a > .02) { c.fillStyle = 'rgba(12,42,26,' + (.14 * min(1, a) * (1 - up)).toFixed(3) + ')'; c.beginPath(); c.roundRect(x0, y0, w0, h0, rad); c.fill(); }
     if (!full) for (n = 0; n < 4; n++) {                   /* food pops out around the centre card */
       var p = back(seg(near, .15 + n * .1, .6 + n * .1)), side = n % 2 ? 1 : -1;
-      if (near > .15) piece(FOODS[i][n], x + side * U * (.2 + .2 * p), base - h * [.8, .62, .2, .1][n] - sin(p * PI) * U * .05, side * (.5 + n * .35) + (1 - p) * 2 * side, p * (i === 4 ? 1.1 : .78));
+      if (near > .15) piece(FOODS[i][n], x + side * U * (.2 + .2 * p) * (a < 1 ? 1 - .22 * a : .78) + side * U * .03 * up, base - h * [.8, .62, .2, .1][n] - sin(p * PI) * U * .05, side * (.5 + n * .35) + (1 - p) * 2 * side, p * (i === 4 ? 1.1 : .78));
     }
     c.restore();
     return { i: i, off: off, x: x0, y: y0, w: w0, h: h0, r: rad };
@@ -373,6 +374,18 @@
   /* the final cards are clickable: an invisible button sits over each one, and studio.js opens its category */
   var hits = document.createElement('div'); hits.className = 'hv-hits'; hits.hidden = true; hits.setAttribute('role', 'group'); hits.setAttribute('aria-label', 'Open a product category');
   cv.after(hits);
+  /* the card under the mouse (or keyboard focus) lifts, leans its pack and pops its food out; the buttons stay put so the hover never flickers */
+  function hover(i) { hot = i; if (!easing) easing = requestAnimationFrame(ease); }
+  function ease() {
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches, busy = false; easing = 0;
+    lift = lift.map(function (v, i) { var to = i === hot ? 1 : 0; v += (to - v) * (still ? 1 : .16); if (Math.abs(to - v) < .004) return to; busy = true; return v; });
+    if (T >= END && !glide && !moved) render(T);           /* while dragging or gliding, draw() already runs */
+    if (busy) easing = requestAnimationFrame(ease);
+  }
+  hits.addEventListener('pointerover', function (e) { var b = e.target.closest('button'); if (e.pointerType === 'mouse' && !e.buttons) hover(b ? CATS.indexOf(b.dataset.cat) : -1); });
+  hits.addEventListener('pointerleave', function () { hover(-1); });
+  hits.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) hover(CATS.indexOf(e.target.dataset.cat)); });
+  hits.addEventListener('focusout', function () { hover(-1); });
   var film = cv.parentNode, turn = 0, grip = null, glide = 0, moved = false;   /* turn = how far the finished carousel has been dragged, in cards */
   function draw() {
     render(T); hits.hidden = T < END || moved || !!glide; film.classList.toggle('hv-done', T >= END); if (hits.hidden) return;
@@ -398,7 +411,7 @@
   film.addEventListener('pointermove', function (e) {
     if (!grip || e.pointerId !== grip.id) return;
     var dx = e.clientX - grip.x, dt = e.timeStamp - grip.at;
-    if (!moved) { if (Math.abs(dx) < 6) return; moved = true; cancelAnimationFrame(glide); glide = 0; grip.turn = turn; grip.x = e.clientX; dx = 0; film.setPointerCapture(e.pointerId); film.classList.add('hv-drag'); }
+    if (!moved) { if (Math.abs(dx) < 6) return; moved = true; cancelAnimationFrame(glide); glide = 0; grip.turn = turn; grip.x = e.clientX; dx = 0; film.setPointerCapture(e.pointerId); film.classList.add('hv-drag'); hover(-1); }
     if (dt > 0) { grip.v = lerp(grip.v, (e.clientX - grip.last) / dt, .5); grip.last = e.clientX; grip.at = e.timeStamp; }
     turn = grip.turn - dx / (L.U * .61); draw();
   });
@@ -421,7 +434,7 @@
     if (T >= END) { wanted = false; } else run();
   }
   function run() { if (wanted && seen && !raf) { raf = requestAnimationFrame(tick); } }
-  function play() { if (T >= END) T = turn = 0; wanted = true; last = performance.now(); run(); }
+  function play() { if (T >= END) { T = turn = 0; hover(-1); } wanted = true; last = performance.now(); run(); }
   function pause() { wanted = false; cancelAnimationFrame(raf); raf = 0; }
 
   function load(id) { return new Promise(function (ok) { var m = new Image(); m.onload = function () { m.decode().catch(function () {}).then(function () { img[id] = m; if (L.U) mini(id); ok(); }); };   /* decode and scale early, so no scene stutters on first draw */
