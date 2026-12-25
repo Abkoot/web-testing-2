@@ -317,7 +317,7 @@ function showProduct(p,sku){
     $('.keyfacts').innerHTML=[['Origin',v.origin],['Storage',cold?'−18 °C or below':v.storage],['Shelf life',K.shelf(p)]].map(([label,value],i)=>'<div><svg viewBox="0 0 24 24" aria-hidden="true">'+(i===1&&!cold?'<path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-7h4v7"/>':glyphs[i])+'</svg><small>'+label+'</small><strong>'+value+'</strong></div>').join('');
     $$('.variants button').forEach((b,i)=>b.setAttribute('aria-pressed',p.variants[i]===v));
     $('.picture img').src=photo(v,1200);$('#packphoto').href=photo(v,1200);
-    const rows=[['Carton pack',v.pack],['Packaging',v.packaging],['Weight · net / gross',v.net_carton_kg+' / '+v.gross_carton_kg+' kg'],['Ingredients',sheet?.ing?.en]];
+    const rows=[['Carton pack',v.pack],['Packaging',v.packaging],['Weight · net / gross',v.net_carton_kg+' / '+v.gross_carton_kg+' kg'],['Ingredients',sheet?.ing?.en],['Certifications',sheet?.certs?.join(' · ')]];
     $('.facts dl').innerHTML=rows.filter(r=>r[1]).map(([k,val])=>'<div><dt>'+k+'</dt><dd>'+val+'</dd></div>').join('');
     const l=$('#specfile');
     if(file){l.href=asset(file);l.target='_blank';l.rel='noopener'}
@@ -544,7 +544,7 @@ if(wanted)showProduct(wanted);
       observer.observe(el);
     });
     document.querySelectorAll('.dl-card').forEach((el,i)=>el.style.setProperty('--lag',(i*90)+'ms'));
-    document.querySelectorAll('.about-head,.journey article,#downloads .dl-head,#downloads .dl-card,.write>div,.write form').forEach(el=>observer.observe(el));
+    document.querySelectorAll('.about-head,.journey article,.proof li,.team article,#downloads .dl-head,#downloads .dl-card,.write>div,.write form').forEach(el=>observer.observe(el));
   }
   const item=document.querySelector('#item');
   item.addEventListener('click',e=>{
