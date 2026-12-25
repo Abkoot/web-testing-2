@@ -171,9 +171,7 @@ $('.film').onclick=e=>{
   })(start);
 };
 $('#all').onclick=e=>selectCategory($('#all'),'all');
-let current='fries', limit=8, comparing=false;
-$('#cards').onclick=()=>{comparing=false;render()};
-$('#list').onclick=()=>{comparing=true;render()};
+let current='fries', limit=8;
 const q=$('#q'),size=$('#size');
 const weight=v=>v.unit_kg<1?v.unit_kg*1000+' g':v.unit_kg+' kg';
 const weights=[...new Set(products.flatMap(p=>p.variants.map(v=>v.unit_kg)))].sort((a,b)=>a-b);
@@ -191,16 +189,6 @@ function render(){
 
   $('#counts').textContent=found.length+' product'+(found.length===1?'':'s');
   $('#clear').hidden=!(size.value||q.value);
-  $('#cards').setAttribute('aria-pressed',!comparing);
-  $('#list').setAttribute('aria-pressed',comparing);
-  if(comparing && found.length){
-    const rows=found.flatMap(p=>p.variants.filter(v=>matches(p,v)).map(v=>
-      '<tr><th scope="row"><button data-pid="'+p.id+'" data-sku="'+v.sku+'">'+p.en+' '+icon('out')+'</button></th><td>'+v.sku+'</td><td>'+(v.label||v.packaging)+'</td><td>'+v.pack+'</td><td>'+v.net_carton_kg+' kg</td><td>'+v.origin+'</td><td>'+v.storage+'</td></tr>'));
-    $('#counts').textContent=rows.length+' item'+(rows.length===1?'':'s');
-    $('#results').innerHTML='<div class="matrix" role="region" tabindex="0" aria-label="Compare product options"><table><thead><tr><th>Product</th><th>Item code</th><th>Option</th><th>Pack</th><th>Net / carton</th><th>Origin</th><th>Storage</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
-    $('#more').hidden=true;
-    return;
-  }
   $('#results').innerHTML=found.slice(0,limit).map((p,index)=>{
     const vs=p.variants.filter(v=>matches(p,v)), v=vs[0];
     const packs=[...new Set(vs.map(t=>t.pack))].join('  ·  ');
@@ -217,7 +205,6 @@ function browse(id,focus=false){
   scene.classList.toggle('plain-title',id==='all');
   panel.classList.toggle('short-range',id!=='all'&&products.filter(p=>p.cat===id).length<=4);
   if(id!=='all')art.src=asset('assets/img/food/'+food[id]+'.webp');
-  comparing=false;
   current=id;limit=8;q.value='';size.value='';render();
   inventory.hidden=false;
   inventory.showModal();

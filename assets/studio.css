@@ -36,7 +36,7 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .block{padding-block:clamp(62px,6.1vw,114px)}
 h2{font-family:var(--display);font-weight:600;color:var(--green-deep);font-size:clamp(38px,3.65vw,65px);line-height:1.1;letter-spacing:-.04em}
 header{position:sticky;top:0;z-index:10;background:var(--cream);height:var(--nav);box-shadow:0 1px 0 #15221b0f}
-.navrow,#navigation,.tools,.pill,.actions,.catalogue,.plain,.row,#all,.back,.filters,.query,.meta,.switch,.switch button,.resource,summary,.spec-row,.options,footer,footer div{display:flex;align-items:center}
+.navrow,#navigation,.tools,.pill,.actions,.catalogue,.plain,.row,#all,.back,.filters,.query,.meta,.resource,summary,.spec-row,.options,footer,footer div{display:flex;align-items:center}
 .navrow{height:100%;justify-content:space-between;position:relative}
 .brand img{width:clamp(107px,8vw,140px)}
 #navigation{gap:clamp(30px,3.1vw,55px);position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(15px,1.1vw,19px);letter-spacing:-.015em;font-weight:500}
@@ -89,11 +89,6 @@ input,textarea,select,.query{min-width:0;padding:13px;width:100%;border-radius:7
 .filters select{width:auto}
 .meta{margin-bottom:20px;font-size:14px;justify-content:flex-start}
 #clear{text-decoration:underline;text-underline-offset:4px}
-.switch{margin-left:auto;border:1px solid var(--hair);border-radius:8px;overflow:hidden}
-.switch button{gap:7px;padding:9px 14px}
-.switch svg{width:15px;height:15px}
-.switch button[aria-pressed=true]{background:var(--pine);color:white}
-.switch button:focus-visible{outline-offset:-3px}
 #results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 1.5vw}
 #results:has(.tile:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 .tile{display:flex;align-items:flex-start;flex-direction:column;text-align:left;gap:5px}
@@ -104,8 +99,7 @@ input,textarea,select,.query{min-width:0;padding:13px;width:100%;border-radius:7
 .tile:hover b,.close:hover{background:var(--pine);color:white}
 .tile strong{font-size:clamp(18px,1.4vw,24px);font-weight:550;line-height:1.25;letter-spacing:-.035em}
 .tile small,.tile span{font-size:14px;color:var(--dim)}
-.none,.matrix{grid-column:1/-1}
-.matrix{overflow:auto;border-radius:10px;border:1px solid var(--hair)}
+.none{grid-column:1/-1}
 table{width:100%;border-spacing:0;text-align:left;font-size:14px;min-width:730px;white-space:nowrap}
 td,th{padding:15px;border-bottom:1px solid var(--hair);font-weight:400}
 thead th{font-weight:550}
@@ -235,7 +229,6 @@ h2{font-size:clamp(30px,7.4vw,40px)}
 .filters select{font-size:14px}.query{flex:1;min-width:0;gap:6px}
 .query svg{width:16px}
 .meta{font-size:13px;gap:12px}
-.switch button{font-size:13px;padding:8px 11px}.switch svg{display:none}
 tr>:first-child{width:148px}td,th{padding:12px}
 .split,#downloads,.write{grid-template-columns:1fr;gap:26px}
 .split p,.lead{font-size:16px;margin-top:15px}
@@ -258,7 +251,6 @@ footer{gap:16px;font-size:13px}footer div{gap:13px}
 .catalogue svg,#gallery svg{display:none}
 #all{font-size:13px}
 h2{font-size:27px}
-.switch{width:100%}.switch button{flex:1;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}*{transition:none!important}
@@ -274,7 +266,7 @@ header.scrolled{box-shadow:0 1px 0 var(--line),0 7px 26px #15221b0a}
 #navigation:has(a:hover) a:not(:hover)::after{transform:scaleX(0)}
 .tools button{border-radius:50%;transition:background .25s}
 .tools button:hover{background:var(--beige)}
-#search svg,.plain svg,.pill svg,.resource svg,.catalogue svg,.back svg,.switch svg{transition:transform .34s var(--ease)}
+#search svg,.plain svg,.pill svg,.resource svg,.catalogue svg,.back svg{transition:transform .34s var(--ease)}
 #search:hover svg{transform:scale(1.09) rotate(-10deg)}
 .pill{position:relative;isolation:isolate;overflow:hidden;font-weight:600;transition:transform .3s var(--ease),box-shadow .3s,background .25s,color .2s}
 .pill:before{content:"";z-index:-1;position:absolute;inset:-1px;background:var(--green-deep);transform:translateY(103%);transition:transform .38s var(--ease);border-radius:50% 50% 0 0 / 20% 20% 0 0}
@@ -305,13 +297,13 @@ header.scrolled{box-shadow:0 1px 0 var(--line),0 7px 26px #15221b0a}
 #gallery button:is(:hover,:focus-visible) small{opacity:1;transform:none;transition-delay:.06s}
 #gallery button:is(:hover,:focus-visible) i{background:var(--orange);border-color:var(--orange);color:var(--ink)}
 #gallery button:is(:hover,:focus-visible) svg{transform:none}
-.pack,.pack b,.tile strong,.tile,.variants button,#lines span,.switch button,.close{transition:transform .32s var(--ease),color .24s,background .24s,box-shadow .32s,border-color .24s}
+.pack,.pack b,.tile strong,.tile,.variants button,#lines span,.close{transition:transform .32s var(--ease),color .24s,background .24s,box-shadow .32s,border-color .24s}
 .tile:hover .pack{border-color:var(--green-soft);box-shadow:0 12px 30px -16px #1f3f2e50;transform:translateY(-3px)}
 .tile:hover strong{color:var(--green)}
 .tile:hover b{transform:rotate(90deg)}
 .tile .pack img{transition:transform .6s var(--ease)}
 .tile:hover .pack img{transform:scale(1.06) translateY(-2%)}
-#lines input:not(:checked)+span:hover,.variants button[aria-pressed=false]:hover,.switch button[aria-pressed=false]:hover{background:var(--beige)}
+#lines input:not(:checked)+span:hover,.variants button[aria-pressed=false]:hover{background:var(--beige)}
 input,textarea,select,.query{transition:box-shadow .25s,border-color .25s}
 form :is(input:not([type=checkbox]),textarea,select):focus,.query:focus-within,.filters select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px #6abe8c44}
 .resource{transition:padding .38s var(--ease),background .3s,color .3s}
@@ -332,7 +324,6 @@ body:not(.menu) #burger path{transition:transform .28s}
   .actions{animation-delay:.32s}
   .onstage{animation:enter .65s var(--ease) backwards;animation-delay:var(--lag,0ms)}
   .menu #navigation,.spec-row,#shipping details[open] label,#chosen button{animation:enter .33s var(--ease) backwards}
-  .matrix{animation:enter .4s var(--ease) backwards}
   #detail[open]{animation:enter .38s var(--ease)}
   #detail[open]::backdrop{animation:appear .25s ease}
   .picture img.changed{animation:switchPhoto .37s var(--ease)}
@@ -609,7 +600,6 @@ html:has(#inventory[open]){overflow:hidden}
 #inventory #results{gap:24px 18px}
 #inventory #results:has(>.tile:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 #inventory .tile strong{font-size:clamp(17px,1.4vw,21px)}
-#inventory .matrix{animation:none}
 #inventory .tile img{pointer-events:none}
 #inventory .tile:focus-visible{outline:2px solid var(--green);border-radius:14px}
 #inventory .pack b{bottom:10px;right:10px}
@@ -850,3 +840,5 @@ dialog.closing::backdrop{opacity:0;transition:opacity .19s}
 .hv-hits{position:absolute;inset:0}
 .hv-hits button{position:absolute;transition:background .2s}
 .hv-hits button:is(:hover,:focus-visible){background:rgba(255,255,255,.2)}
+.film.hv-done{cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.film.hv-drag{cursor:grabbing}

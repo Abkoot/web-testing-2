@@ -357,30 +357,61 @@
       if (near > .15) piece(FOODS[i][n], x + side * U * (.2 + .2 * p), base - h * [.8, .62, .2, .1][n] - sin(p * PI) * U * .05, side * (.5 + n * .35) + (1 - p) * 2 * side, p * (i === 4 ? 1.1 : .78));
     }
     c.restore();
-    return { i: i, x: x0, y: y0, w: w0, h: h0, r: rad };
+    return { i: i, off: off, x: x0, y: y0, w: w0, h: h0, r: rad };
   }
   function finale(u) {
     var q = c.createRadialGradient(L.X, L.floor - L.U * .55, 0, L.X, L.floor - L.U * .55, L.U * 1.2);
     q.addColorStop(0, '#5E9B74'); q.addColorStop(1, '#2F6B4D'); c.fillStyle = q; c.fillRect(0, 0, W, H);
     /* the pickles scene shrinks into its card, then the carousel steps through every category and stops on the fries */
     var z = inOut(seg(u, 0, ZOOM)), v = clamp((u - ZOOM - .1) / (STEP * TURNS)) * TURNS, n = min(TURNS - 1, Math.floor(v)), g = seg(v - n, 0, .66);
-    var pos = 5 + n + inOut(g), since = u - ZOOM - .1 - (n + .66) * STEP, list = [], j;
-    for (j = Math.floor(pos) - 2; j <= Math.floor(pos) + 3; j++) if (Math.abs(j - pos) < 2.6) list.push(j);
+    var pos = 5 + n + inOut(g) + turn, since = u - ZOOM - .1 - (n + .66) * STEP, list = [], j;
+    for (j = Math.floor(pos) - 3; j <= Math.floor(pos) + 4; j++) if (Math.abs(j - pos) < 3.6) list.push(j);
     list.sort(function (a, b) { return Math.abs(b - pos) - Math.abs(a - pos); });
-    L.cards = list.map(function (j) { var off = j - pos; return card(j % 6, off * (1 + (1 - z) * .9), j === 5 && z < 1 ? 1 - z : 0, Math.abs(off) < .01 ? since : -1); });
+    L.cards = list.map(function (j) { var off = j - pos; return card((j % 6 + 6) % 6, off * (1 + (1 - z) * .9), j === 5 && z < 1 ? 1 - z : 0, Math.abs(off) < .01 ? since : -1); });
   }
 
   /* the final cards are clickable: an invisible button sits over each one, and studio.js opens its category */
   var hits = document.createElement('div'); hits.className = 'hv-hits'; hits.hidden = true; hits.setAttribute('role', 'group'); hits.setAttribute('aria-label', 'Open a product category');
   cv.after(hits);
+  var film = cv.parentNode, turn = 0, grip = null, glide = 0, moved = false;   /* turn = how far the finished carousel has been dragged, in cards */
   function draw() {
-    render(T); hits.hidden = T < END; if (T < END) return;
+    render(T); hits.hidden = T < END || moved || !!glide; film.classList.toggle('hv-done', T >= END); if (hits.hidden) return;
     hits.style.clipPath = 'circle(' + L.fr + 'px at ' + L.fx + 'px ' + L.fy + 'px)';
     hits.innerHTML = L.cards.map(function (k, z) {          /* back to front, so z keeps the overlaps right */
-      if (min(W, k.x + k.w) - max(0, k.x) < 24) return '';
+      if (Math.abs(k.off) > 2.5 || min(W, k.x + k.w) - max(0, k.x) < 24) return '';
       return '<button type="button" data-cat="' + CATS[k.i] + '" aria-label="' + KOOT.cat(CATS[k.i]).en.replace('&', '&amp;') + '" style="z-index:' + z + ';left:' + k.x + 'px;top:' + k.y + 'px;width:' + k.w + 'px;height:' + k.h + 'px;border-radius:' + k.r + 'px"></button>';
     }).join('');
   }
+
+  /* drag the finished carousel sideways: it follows the pointer, then glides to the nearest card. It loops both ways. */
+  function settle(to) {
+    var from = turn, t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 420;
+    (function step(now) {
+      var k = clamp((now - t0) / ms); turn = lerp(from, to, out(k)); glide = k < 1 ? requestAnimationFrame(step) : 0;
+      if (!glide) turn = to % 6; draw();
+    })(t0);
+  }
+  film.addEventListener('pointerdown', function (e) {
+    if (T < END || e.button || !e.isPrimary) return;
+    grip = { id: e.pointerId, x: e.clientX, turn: turn, last: e.clientX, at: e.timeStamp, v: 0 };
+  });
+  film.addEventListener('pointermove', function (e) {
+    if (!grip || e.pointerId !== grip.id) return;
+    var dx = e.clientX - grip.x, dt = e.timeStamp - grip.at;
+    if (!moved) { if (Math.abs(dx) < 6) return; moved = true; cancelAnimationFrame(glide); glide = 0; grip.turn = turn; grip.x = e.clientX; dx = 0; film.setPointerCapture(e.pointerId); film.classList.add('hv-drag'); }
+    if (dt > 0) { grip.v = lerp(grip.v, (e.clientX - grip.last) / dt, .5); grip.last = e.clientX; grip.at = e.timeStamp; }
+    turn = grip.turn - dx / (L.U * .61); draw();
+  });
+  function drop(e) {
+    if (!grip || e.pointerId !== grip.id) return;
+    var g = grip, v = e.timeStamp - g.at > 80 ? 0 : g.v; grip = null; if (!moved) return;
+    film.classList.remove('hv-drag');
+    var by = turn - g.turn, to = Math.round(turn - max(-.8, min(.8, v * 160 / (L.U * .61))));   /* a flick carries on in its direction, by one card at most */
+    if (to === Math.round(g.turn) && Math.abs(by) > .15) to += by > 0 ? 1 : -1;
+    settle(to); setTimeout(function () { moved = false; if (!glide) draw(); });
+  }
+  film.addEventListener('pointerup', drop); film.addEventListener('pointercancel', drop);
+  film.addEventListener('click', function (e) { if (moved) e.stopImmediatePropagation(); }, true);   /* a drag is not a click */
 
   /* ---------- playback ---------- */
   var T = 0, last = 0, raf = 0, wanted = false, seen = true;
@@ -390,7 +421,7 @@
     if (T >= END) { wanted = false; } else run();
   }
   function run() { if (wanted && seen && !raf) { raf = requestAnimationFrame(tick); } }
-  function play() { if (T >= END) T = 0; wanted = true; last = performance.now(); run(); }
+  function play() { if (T >= END) T = turn = 0; wanted = true; last = performance.now(); run(); }
   function pause() { wanted = false; cancelAnimationFrame(raf); raf = 0; }
 
   function load(id) { return new Promise(function (ok) { var m = new Image(); m.onload = function () { m.decode().catch(function () {}).then(function () { img[id] = m; if (L.U) mini(id); ok(); }); };   /* decode and scale early, so no scene stutters on first draw */
