@@ -52,8 +52,6 @@ header{position:sticky;top:0;z-index:10;background:var(--cream);height:var(--nav
 .tools .pill svg{width:17px}
 .hero{position:relative;color:var(--green-deep);background:var(--cream);display:flex;align-items:center;min-height:clamp(515px,42vw,815px);isolation:isolate}
 .film{position:absolute;inset:0 0 0 32%;overflow:hidden}
-.film video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:42% center}
-.film:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--cream) 0%,rgba(248,243,231,.91) 11%,rgba(248,243,231,0) 37%)}
 .hero .frame{position:relative;padding:4.8vw 0;pointer-events:none}
 .hero h1{font-family:var(--display);font-size:clamp(76px,7.7vw,143px);line-height:.98;letter-spacing:-.045em;font-weight:600;margin-left:-.047em}
 .hero h1 span,.hero h1 em{display:block;width:fit-content}
@@ -181,8 +179,7 @@ dt{color:var(--dim);flex:none}dd{text-align:right}
 @media(max-width:1100px){
 :root{--edge:4.5vw}
 .actions{gap:20px}.actions .pill{gap:12px;padding-inline:18px}
-.film{left:30%}
-.film:after{background:linear-gradient(90deg,var(--cream),rgba(248,243,231,.83) 23%,transparent 62%)}
+.film{left:37%}
 #navigation{left:46%;gap:25px}
 .split,.write{gap:5vw}
 #results{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -199,8 +196,7 @@ dt{color:var(--dim);flex:none}dd{text-align:right}
 .hero p{width:39vw}
 .actions{gap:16px}
 .actions a{font-size:14px}
-.film{left:29%}
-.film:after{background:linear-gradient(90deg,var(--cream),rgba(248,243,231,.69) 38%,transparent 73%)}
+.film{left:37%}
 #gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
 #results,#results:has(.tile:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .write{grid-template-columns:1fr}
@@ -213,10 +209,8 @@ footer div{width:100%}
 .tools button{width:34px}
 .tools button svg{width:21px}
 .hero{display:block;min-height:0}
-.film{position:relative;inset:auto;width:100%;aspect-ratio:1.63}
-.film video{object-position:47% center}
-.film:after{background:linear-gradient(0deg,var(--cream),rgba(248,243,231,.25) 21%,transparent 52%)}
-.hero .frame{margin-top:-5vw;padding:0 0 38px}
+.film{position:relative;inset:auto;width:100%;aspect-ratio:1.05;max-height:58svh}
+.hero .frame{margin-top:18px;padding:0 0 38px}
 .hero h1{font-size:clamp(56px,14vw,82px);line-height:.97}
 .hero p{width:100%;max-width:42ch;font-size:16px;margin:18px 0 24px}
 .actions{gap:20px}
@@ -847,11 +841,12 @@ dialog.closing::backdrop{opacity:0;transition:opacity .19s}
 .skuRow:hover{background:#faf7ef}
 #lines button:hover,#lines span:hover,.variants button:hover,.specTabs button:hover{border-color:var(--hair)}
 
-/* The film fades out at its cream edge, so no hairline shows while it plays. */
-.film video{clip-path:inset(1px 0 2px);-webkit-mask-image:linear-gradient(90deg,transparent 1%,#000 12%);mask-image:linear-gradient(90deg,transparent 1%,#000 12%)}
-@media(max-width:720px){.film video{-webkit-mask-image:linear-gradient(0deg,transparent 1%,#000 12%);mask-image:linear-gradient(0deg,transparent 1%,#000 12%)}}
 /* Pack photos have an off-white background: lift it to pure white. */
 .pack img,.picture img,.skuRow img,.specThumb img{filter:brightness(1.016)}
-/* Shorter cream fade on desktop, so the French fries pack in the last shot stays clear. */
-@media(min-width:1101px){.hero{min-height:min(42vw,815px)}.film:after{background:linear-gradient(90deg,var(--cream) 0%,rgba(248,243,231,.91) 4%,rgba(248,243,231,0) 19%)}}
+@media(min-width:1101px){.hero{min-height:min(42vw,815px)}}
 @media(min-width:1500px){.hero p{width:min(28.5vw,560px)}}
+/* Animated intro (hero-anim.js) */
+.hv-canvas{position:absolute;inset:0;width:100%;height:100%}
+.hv-btn{position:absolute;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(248,243,231,.92);color:var(--green-deep)}
+.hv-btn svg{width:20px;height:20px;stroke-width:2.4}
+@media(max-width:720px){.hv-btn{right:12px;bottom:4px}}

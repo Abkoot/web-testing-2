@@ -27,13 +27,7 @@ gallery.innerHTML=categories.map(c=>{
     .map(n=>n<1?n*1000+' g':n+' kg').join(' / ');
   return '<button data-cat="'+c.id+'"><img src="'+asset('assets/img/food/'+food[c.id]+'.webp')+'" alt=""><span class="caption"><b>'+c.en+'</b><small>'+ps.length+' products<span class="sizes"> · '+sizes+'</span></small><i>'+icon('east')+'</i></span></button>';
 }).join('');
-const film=$('#intro');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
-film.addEventListener('error',()=>{film.style.visibility='hidden';$('.film').style.background='center / cover no-repeat url("'+film.poster+'")'});
-film.muted=true;
-// Desktop gets a cut whose last shot is framed clear of the headline fade.
-film.src=asset('assets/video/intro-film'+(matchMedia('(min-width:1101px)').matches?'-wide':'')+'.mp4');
-if(!calm.matches&&!navigator.connection?.saveData)film.play().catch(()=>{});
 function closeMenu(){
   document.body.classList.remove('menu');
   $('#burger').setAttribute('aria-expanded','false');
