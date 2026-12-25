@@ -842,3 +842,10 @@ dialog.closing::backdrop{opacity:0;transition:opacity .19s}
 .hv-hits button:is(:hover,:focus-visible){background:rgba(255,255,255,.2)}
 .film.hv-done{cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .film.hv-drag{cursor:grabbing}
+/* Enquiry: progress while sending, and room for the message to grow */
+#feedback strong{display:block}
+.sendbar{display:block;height:4px;margin-top:10px;border-radius:4px;overflow:hidden;background:var(--sand)}
+.sendbar:before{content:"";display:block;width:35%;height:100%;border-radius:4px;background:var(--green);animation:sendbar 1.2s ease-in-out infinite}
+@keyframes sendbar{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+@media(prefers-reduced-motion:reduce){.sendbar:before{width:100%;animation:none}}
+#enquiry textarea{field-sizing:content;min-height:76px}

@@ -304,6 +304,7 @@ function showProduct(p,sku){
   const valid=n=>Number.isSafeInteger(n)&&n>0;
   let loads=Number($('[name=loads]').value);
   if(!valid(loads))loads=1;
+  const carryLoads=()=>{$('[name=container]').value=selected;$('[name=loads]').value=String(loads)};
   const packLabel=v=>v.label?v.label.split(' · ')[0]:v.pack;
   $('#item').innerHTML='<div class="visual"><div class="picture"><img alt="'+p.en+'"></div><a class="photo-link" id="packphoto" target="_blank" rel="noopener">View pack photo '+icon('out')+'</a></div>'+
     '<div class="facts"><p class="eyeline">'+K.cat(p.cat).en+'</p><h2 id="detailName">'+p.en+'</h2>'+
@@ -321,7 +322,7 @@ function showProduct(p,sku){
     $('.facts dl').innerHTML=rows.filter(r=>r[1]).map(([k,val])=>'<div><dt>'+k+'</dt><dd>'+val+'</dd></div>').join('');
     const l=$('#specfile');
     if(file){l.href=asset(file);l.target='_blank';l.rel='noopener'}
-    else{l.href='#contact';l.textContent='Request specification';l.onclick=()=>request(p,v,true)}
+    else{l.href='#contact';l.textContent='Request specification';l.onclick=e=>{e.preventDefault();carryLoads();request(p,v,true)}}
     const shipping=$('#shipping');
     shipping.innerHTML='<div class="sizes-row" role="group" aria-label="Container size"><button type="button" data-ft="20">20 ft container</button><button type="button" data-ft="40">40 ft container</button></div>'+
       '<div class="load-count"><label for="packLoads">Number of loads</label><div class="counter"><button type="button" id="less" aria-label="Remove one load">−</button><input id="packLoads" type="number" min="1" step="1" inputmode="numeric" required><button type="button" id="plusLoad" aria-label="Add one load">+</button></div></div><p id="load" aria-live="polite"></p>';
@@ -350,8 +351,7 @@ function showProduct(p,sku){
     $('#ask').onclick=()=>{
       update();
       if(!valid(Number(input.value))){input.focus();return}
-      $('[name=container]').value=selected;
-      $('[name=loads]').value=String(loads);
+      carryLoads();
       request(p,v);
     };
   };
@@ -366,7 +366,18 @@ const describe=(p,v)=>[p.en,v?.sku,v?.label,v?.pack].filter(Boolean).join(' · '
 const selection=cat=>[...messages.values()].filter(m=>m.cat===cat);
 let category,draft,visiblePacks;
 $('#lines').innerHTML=categories.map(c=>'<button type="button" data-pick="'+c.id+'" aria-haspopup="dialog">'+c.en+'<b>+</b></button>').join('');
+// Specification requests are also written into the message, above anything the visitor typed.
+let specNote='';
+function writeSpecNote(){
+  const box=form.elements.notes, asked=[...messages.values()].filter(m=>m.spec).map(m=>m.name);
+  const next=!asked.length?'':'I am requesting the specifications for the following product'+(asked.length>1?'s:\n- '+asked.join('\n- '):': '+asked[0]);
+  if(next===specNote)return;
+  if(specNote&&box.value.includes(specNote))box.value=box.value.replace(specNote,()=>next).trim();
+  else if(next.length>specNote.length)box.value=(next+'\n\n'+box.value).trim();
+  specNote=next;
+}
 function updateItems(){
+  writeSpecNote();
   $$('#lines button').forEach(b=>{
     const n=selection(b.dataset.pick).length;
     b.classList.toggle('picked',!!n);
@@ -450,7 +461,7 @@ function request(p,v,specOnly=false){
   const spec=specOnly||messages.get(key)?.spec;
   const line=(spec?'Specification for ':'')+describe(p,v);
   $('#feedback').textContent='';$('#line-error').textContent='';
-  messages.set(key,{line,sku:v?.sku,cat:p.cat,spec});
+  messages.set(key,{line,name:describe(p,v),sku:v?.sku,cat:p.cat,spec});
   updateItems();$('#contact').scrollIntoView();
 }
 form.addEventListener('input',()=>{if($('#feedback').dataset.state==='sent')$('#feedback').textContent=''});
@@ -471,10 +482,11 @@ form.onsubmit=async e=>{
   }
   data.volume=n+' × '+data.container+' ft full container'+(n===1?'':'s');
   const ref='ENQ-'+Date.now().toString(36).toUpperCase();
-  btn.disabled=true;feedback.dataset.state='sending';feedback.textContent='Sending…';
+  btn.disabled=true;feedback.dataset.state='sending';feedback.innerHTML='Sending your enquiry…<i class="sendbar" aria-hidden="true"></i>';
   try{
     await K.send({customer:{...data,name:data.person},reference:ref,replyTo:data.email,_subject:'Koot trade enquiry '+ref,productLines:lines,notes:data.notes});
-    form.reset();form.querySelector("details").open=false;messages.clear();updateItems();feedback.dataset.state='sent';feedback.textContent='Thank you. Your enquiry reference is '+ref+'.';
+    form.reset();form.querySelector("details").open=false;messages.clear();updateItems();feedback.dataset.state='sent';feedback.innerHTML='<strong>Thank you for your interest in Koot.</strong>We have received your enquiry and will get back to you as soon as possible. Your reference is '+ref+'.';
+    feedback.scrollIntoView({block:'nearest'});
   }catch{
     feedback.dataset.state='error';feedback.textContent='We couldn’t confirm delivery. Please contact sales@koot.ae and quote '+ref+'. Your details are still here.';
   }finally{btn.disabled=false}
